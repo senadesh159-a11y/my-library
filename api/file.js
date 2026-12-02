@@ -1,4 +1,5 @@
 import { get } from '@vercel/blob';
+import { Readable } from 'node:stream';
 import { requireSession, readIndex } from '../lib/shared.js';
 
 export default async function handler(req, res) {
@@ -17,9 +18,5 @@ export default async function handler(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Accept-Ranges', 'none');
   if (item.size) res.setHeader('Content-Length', String(item.size));
-  result.stream.pipeTo(new WritableStream({
-    write(chunk) { res.write(Buffer.from(chunk)); },
-    close() { res.end(); },
-    abort(error) { res.destroy(error); }
-  })).catch(error => res.destroy(error));
+  Readable.fromWeb(result.stream).pipe(res);
 }
