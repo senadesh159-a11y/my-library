@@ -16,7 +16,6 @@ export default async function handler(req, res) {
         const index = await readIndex();
         if (data.folderId && !index.folders.some(f => f.id === data.folderId)) throw new Error('That folder no longer exists.');
         return {
-          access: 'private',
           addRandomSuffix: true,
           allowedContentTypes: [
             'application/pdf', 'text/plain', 'text/markdown',
